@@ -15,12 +15,16 @@ coverage.txt
 # Local
 *.local
 .env
-.env.*
-!.env.example
+.env.local
+!.env.op
 .agents/tmp/
 
 # OS
 .DS_Store
+
+# Tool-generated (not project-specific)
+.claude/
+openspec/
 
 # Beads / Dolt files (added by bd init)
 .dolt/
