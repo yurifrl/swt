@@ -1,0 +1,28 @@
+# Build output
+/bin/
+/dist/
+*.exe
+
+# Go
+*.test
+*.out
+coverage.txt
+
+# Editor
+.vscode/
+.idea/
+
+# Local
+*.local
+.env
+.env.*
+!.env.example
+.agents/tmp/
+
+# OS
+.DS_Store
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
