@@ -30,3 +30,7 @@ openspec/
 .dolt/
 *.db
 .beads-credential-key
+
+# Local recordings and transcript exports
+/poc/*.ogg
+/poc/demo.*.md

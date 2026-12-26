@@ -74,17 +74,10 @@ take >>10 min even for short clips. Polling on `note/query_summary` and
 `note/query_trans` content (not just the `is_*` flags) is the only
 reliable readiness signal.
 
-### Auth headers (live values, this session only)
+### Auth headers
 
-```
-uid:       c7a774bf47eb99ab95b0b45078afdb649a1003a6
-token:     550d3f0c87e235343ce6833ad9c74a21452dac828a881cca   (also X-Auth-Token, Token)
-gtoken:    e67da598819a1977ff483e7f4eb457da
-Openudid:  b6dbc16a-47ce-4633-b702-d89072261888
-```
-
-These rotate on logout/re-login. Capture once from DevTools or via the
-fetch hook used in this session.
+The demo reads the Soundcore session from the environment. Keep all four
+values out of source control. A new login may require session renewal.
 
 ## Files
 
