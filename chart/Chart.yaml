@@ -1,0 +1,5 @@
+apiVersion: v2
+name: swt
+description: Pull Soundcore Work recordings and deliver transcriptions to Obsidian
+type: application
+version: 0.2.0

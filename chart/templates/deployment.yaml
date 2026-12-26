@@ -1,0 +1,115 @@
+{{- $asr := .Values.transcription -}}
+{{- if not (has $asr.backend (list "local" "openrouter")) -}}
+  {{- fail "transcription.backend must be local or openrouter" -}}
+{{- end -}}
+{{- if not (has $asr.model (list "cohere" "parakeet")) -}}
+  {{- fail "transcription.model must be cohere or parakeet" -}}
+{{- end -}}
+{{- if lt (int $asr.threads) 1 -}}
+  {{- fail "transcription.threads must be positive" -}}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: swt
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: swt
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext: &restricted
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          env:
+            - { name: TZ, value: {{ .Values.timezone | quote }} }
+            - { name: SWT_POLL_INTERVAL, value: {{ .Values.pollInterval | quote }} }
+            - { name: SWT_BACKEND, value: {{ $asr.backend | quote }} }
+            - { name: SWT_MODEL, value: {{ $asr.model | quote }} }
+            - { name: OBSIDIAN_API_URL, value: {{ .Values.obsidian.url | quote }} }
+            - { name: SWT_FOLDER, value: {{ .Values.obsidian.folder | quote }} }
+            - name: OBSIDIAN_API_KEY
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.secretName }}, key: OBSIDIAN_API_KEY }
+            {{- if eq $asr.backend "openrouter" }}
+            - name: OPENROUTER_API_KEY
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.secretName }}, key: OPENROUTER_API_KEY }
+            {{- end }}
+          volumeMounts:
+            - { name: data, mountPath: /data, subPath: queue }
+          ports:
+            - { name: health, containerPort: 18080 }
+          readinessProbe:
+            httpGet: { path: /readyz, port: health }
+            periodSeconds: 10
+            timeoutSeconds: 4
+          livenessProbe:
+            httpGet: { path: /livez, port: health }
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.resources.worker | nindent 12 }}
+        - name: login
+          image: "{{ .Values.image.repository }}-login:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext: *restricted
+          env:
+            {{- range list "SWT_SOUNDCORE_EMAIL" "SWT_SOUNDCORE_PASSWORD" }}
+            - name: {{ . }}
+              valueFrom:
+                secretKeyRef: { name: {{ $.Values.secretName }}, key: {{ . }} }
+            {{- end }}
+          volumeMounts:
+            - { name: browser, mountPath: /tmp }
+          resources:
+            {{- toYaml .Values.resources.login | nindent 12 }}
+        {{- if eq $asr.backend "local" }}
+        - name: local
+          image: "{{ .Values.image.repository }}-local:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext: *restricted
+          env:
+            - { name: SWT_MODEL, value: {{ $asr.model | quote }} }
+            - { name: SWT_THREADS, value: {{ $asr.threads | quote }} }
+          volumeMounts:
+            - { name: data, mountPath: /models, subPath: models }
+            - { name: inference, mountPath: /tmp }
+          resources:
+            {{- toYaml .Values.resources.local | nindent 12 }}
+        {{- end }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.claimName }}
+        - name: browser
+          emptyDir: { medium: Memory, sizeLimit: 256Mi }
+        {{- if eq $asr.backend "local" }}
+        - name: inference
+          emptyDir: { medium: Memory, sizeLimit: 64Mi }
+        {{- end }}

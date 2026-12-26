@@ -1,0 +1,112 @@
+// Package obsidian creates one Markdown file per recording via Local REST API.
+package obsidian
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
+	"path"
+	"strings"
+	"time"
+
+	"github.com/yurifrl/swt/internal/core"
+	"github.com/yurifrl/swt/internal/httpx"
+)
+
+type Vault struct {
+	base url.URL
+	key  string
+	zone *time.Location
+}
+
+func New(endpoint, folder, key string, zone *time.Location) (*Vault, error) {
+	u, err := url.Parse(endpoint)
+	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "http" && u.Scheme != "https") {
+		return nil, errors.New("invalid Obsidian API URL")
+	}
+	if key == "" {
+		return nil, errors.New("missing OBSIDIAN_API_KEY")
+	}
+	folder = strings.Trim(folder, "/")
+	if folder == "" || folder == "." || folder == ".." || strings.HasPrefix(folder, "../") || path.Clean(folder) != folder || strings.ContainsAny(folder, "\\%\r\n") {
+		return nil, errors.New("invalid vault folder")
+	}
+	u.Path = path.Join(u.Path, "vault", folder)
+	u.RawPath = ""
+	return &Vault{base: *u, key: key, zone: zone}, nil
+}
+
+func (v *Vault) note(j core.Job) (string, string, []byte) {
+	when := time.Unix(j.Created, 0).In(v.zone)
+	hash := sha256.Sum256([]byte(j.ID))
+	name := fmt.Sprintf("Soundcore %s - %x.md", when.Format("2006-01-02 15_04_05"), hash[:8])
+	u := v.base
+	u.Path += "/" + name
+	// JSON strings also work in YAML. The recording title can contain quotes,
+	// newlines or frontmatter delimiters. It never becomes part of the path.
+	id, _ := json.Marshal(j.ID)
+	title, _ := json.Marshal(j.Title)
+	marker := "soundcore_id: " + string(id)
+	body := fmt.Sprintf(`---
+%s
+title: %s
+recorded: %s
+duration_ms: %d
+transcriber: %s
+---
+
+# %s
+
+[Soundcore Work](https://ai.soundcore.com/file/%s) · %s · %s
+
+%s
+`, marker, title, when.Format(time.RFC3339), j.DurationMS, j.Model,
+		strings.Join(strings.Fields(j.Title), " "), url.PathEscape(j.ID), when.Format("02 Jan 2006 15:04 MST"),
+		time.Duration(j.DurationMS)*time.Millisecond, j.Text)
+	return u.String(), marker, []byte(body)
+}
+
+func (v *Vault) request(ctx context.Context, endpoint, method string, body []byte) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, method, endpoint, bytes.NewReader(body))
+	if err != nil {
+		return nil, errors.New("invalid Obsidian request")
+	}
+	req.Header.Set("Authorization", "Bearer "+v.key)
+	req.Header.Set("Accept", "text/markdown")
+	if method == http.MethodPut {
+		req.Header.Set("Content-Type", "text/markdown")
+		req.Header.Set("If-None-Match", "*")
+	}
+	return httpx.Do(req, 8<<20)
+}
+
+func (v *Vault) Publish(ctx context.Context, j core.Job) error {
+	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	endpoint, marker, body := v.note(j)
+	// Check first for older plugins and ambiguous failures after a successful
+	// write. Also use conditional creation to protect against a concurrent edit.
+	existing, err := v.request(ctx, endpoint, http.MethodGet, nil)
+	if httpx.IsStatus(err, 404) {
+		_, err = v.request(ctx, endpoint, http.MethodPut, body)
+		if err == nil {
+			return nil
+		}
+		if !httpx.IsStatus(err, 412) {
+			return err
+		}
+		existing, err = v.request(ctx, endpoint, http.MethodGet, nil)
+	}
+	if err != nil {
+		return err
+	}
+	if !bytes.HasPrefix(existing, []byte("---\n"+marker+"\n")) {
+		return errors.New("vault path occupied by another note")
+	}
+	return nil
+}

@@ -1,0 +1,4 @@
+# First upstream revision with Cohere Transcribe 2, pending a tagged release.
+onnx-asr @ git+https://github.com/istupakov/onnx-asr.git@6febc4401ccc0a3adeb22b022b75e0d509a1f3f2
+onnxruntime==1.32.0
+numpy==2.5.5

@@ -1,0 +1,27 @@
+# The build context is an allowlist. In particular, exclude every env file,
+# local browser profile, developer recording, docs, issue file, and Git object.
+**
+!go.mod
+!go.sum
+!cmd/
+!cmd/**/*.go
+!internal/
+!internal/**/*.go
+!poc/
+poc/*
+!poc/login/
+poc/login/*
+!poc/login/package.json
+!poc/login/package-lock.json
+!poc/login/swt-login.js
+!local/
+local/*
+!local/models.py
+!local/server.py
+!local/requirements.txt
+**/node_modules
+**/.pw-data
+**/.env*
+**/*.ogg
+**/*.wav
+**/*.db*

@@ -1,0 +1,137 @@
+name: Deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'cmd/**'
+      - 'internal/**'
+      - 'poc/login/**'
+      - 'local/**'
+      - 'go.mod'
+      - 'go.sum'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CGO_ENABLED: '0'
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.x'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: azure/setup-helm@v4
+      - name: Test the recording pipeline
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y ffmpeg
+          go test ./...
+          go vet ./...
+          go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - name: Test login and provisioning with simulated credentials
+        run: |
+          npm ci --prefix poc/login --ignore-scripts --no-audit
+          node --test poc/login/swt-login.test.js
+          python -m unittest discover -s scripts
+      - name: Test local audio handling
+        run: |
+          python -m pip install -r local/requirements.txt
+          python -m unittest discover -s local
+      - name: Check both chart configurations
+        run: |
+          helm lint --strict chart
+          helm lint --strict chart --set transcription.backend=openrouter,transcription.model=parakeet
+      - name: Cross-compile the worker
+        run: |
+          GOOS=linux GOARCH=arm64 go build ./cmd/swt
+          GOOS=darwin GOARCH=arm64 go build ./cmd/swt
+          GOOS=windows GOARCH=amd64 go build ./cmd/swt
+
+  images:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: worker
+            image: swt
+          - target: login
+            image: swt-login
+          - target: local
+            image: swt-local
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:sha-${{ github.sha }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  pin:
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Pin the three images together for Argo CD
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git diff --quiet "$GITHUB_SHA" origin/main -- cmd internal poc/login local go.mod go.sum Dockerfile .dockerignore .github/workflows/deploy.yml; then
+              echo 'A newer build superseded this revision.'
+              exit 0
+            fi
+            git switch --detach origin/main
+            sed -i "s/^  tag: .*/  tag: sha-$GITHUB_SHA/" chart/values.yaml
+            grep -q "^  tag: sha-$GITHUB_SHA$" chart/values.yaml
+            git diff --quiet -- chart/values.yaml && exit 0
+            git commit -m "Pin worker images to $GITHUB_SHA" -- chart/values.yaml
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1

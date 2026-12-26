@@ -1,6 +1,24 @@
 version: '3'
 
 tasks:
+  provision:
+    desc: Create or verify the Kubernetes/swt 1Password item
+    cmds:
+      - python3 scripts/provision.py
+
+  check:
+    desc: Test the worker, login service, provisioner and chart
+    env:
+      CGO_ENABLED: '0'
+    cmds:
+      - go test ./...
+      - go vet ./...
+      - staticcheck ./...
+      - node --test poc/login/swt-login.test.js
+      - python3 -m unittest discover -s scripts
+      - helm lint --strict chart
+      - helm lint --strict chart --set transcription.backend=openrouter,transcription.model=parakeet
+
   envs:op:
     desc: Process .env.op with 1Password CLI and output to .env
     generates:

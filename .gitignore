@@ -29,6 +29,11 @@ openspec/
 # Beads / Dolt files (added by bd init)
 .dolt/
 *.db
+*.db-wal
+*.db-shm
+*.db-journal
+__pycache__/
+.tasks/events.jsonl
 .beads-credential-key
 
 # Local recordings and transcript exports
