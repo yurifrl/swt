@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
       - name: Test the recording pipeline
         run: |
           sudo apt-get update -qq

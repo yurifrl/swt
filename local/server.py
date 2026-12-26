@@ -12,6 +12,8 @@ import numpy as np
 
 from models import ensure_model
 
+SHORT_SECONDS = 28
+
 
 class Recognizer:
     def __init__(self, name, cache, threads):
@@ -24,13 +26,20 @@ class Recognizer:
         options.add_session_config_entry("session.intra_op.allow_spinning", "0")
         runtime = dict(providers=["CPUExecutionProvider"], sess_options=options)
         self.name = name
+        # Parakeet's two-item batches left too little memory for a concurrent
+        # memo in the 3 GiB container budget, even after a request finished.
+        self.batch_size = 1 if name == "parakeet" else 2
         self.model = onnx_asr.load_model(
             path=ensure_model(name, cache), quantization="int8", **runtime
         )
         vad = onnx_asr.load_vad("silero", path=ensure_model("silero", cache), **runtime)
         self.long_form = self.model.with_vad(
-            vad, max_speech_duration_s=28, min_silence_duration_ms=500, speech_pad_ms=100
+            vad, max_speech_duration_s=SHORT_SECONDS, min_silence_duration_ms=500, speech_pad_ms=100
         )
+        # Share the resident weights. Two long batches can exhaust the pod's
+        # memory, but a voice memo can run alongside a meeting.
+        self.short_lock = threading.Lock()
+        self.long_lock = threading.Lock()
 
     def transcribe(self, audio):
         with wave.open(io.BytesIO(audio)) as source:
@@ -52,10 +61,12 @@ class Recognizer:
         if rms < 0.02:
             samples *= min(16.0, 0.02 / rms)
             np.clip(samples, -1.0, 1.0, out=samples)
-        if len(samples) <= 28 * rate:
-            return self.model.recognize(samples, sample_rate=rate).strip()
-        segments = self.long_form.recognize(samples, sample_rate=rate, batch_size=2)
-        return " ".join(part.text.strip() for part in segments if part.text.strip())
+        if len(samples) <= SHORT_SECONDS * rate:
+            with self.short_lock:
+                return self.model.recognize(samples, sample_rate=rate).strip()
+        with self.long_lock:
+            segments = self.long_form.recognize(samples, sample_rate=rate, batch_size=self.batch_size)
+            return " ".join(part.text.strip() for part in segments if part.text.strip())
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -79,23 +90,23 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path != "/transcribe":
             return self.respond(404, {})
+        if self.headers.get_content_type() != "audio/wav" or self.headers.get("Origin"):
+            return self.respond(415, {})
         try:
             size = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             return self.respond(400, {})
-        if not 0 < size <= 18 * 1024 * 1024:
+        if not 0 < size <= 44 + 180 * 16000 * 2:
             return self.respond(413, {})
-        # One inference at a time bounds memory while allowing concurrent probes.
-        with self.server.inference:
-            self.connection.settimeout(20)
-            try:
-                audio = self.rfile.read(size)
-                if len(audio) != size:
-                    return self.respond(400, {})
-                text = self.server.recognizer.transcribe(audio)
-            except Exception as exc:
-                print(f"Transcription failed ({type(exc).__name__})", flush=True)
-                return self.respond(422, {})
+        self.connection.settimeout(20)
+        try:
+            audio = self.rfile.read(size)
+            if len(audio) != size:
+                return self.respond(400, {})
+            text = self.server.recognizer.transcribe(audio)
+        except Exception as exc:
+            print(f"Transcription failed ({type(exc).__name__})", flush=True)
+            return self.respond(422, {})
         self.respond(200, {"text": text, "model": self.server.recognizer.name})
 
 
@@ -107,6 +118,5 @@ if __name__ == "__main__":
     )
     with ThreadingHTTPServer(("127.0.0.1", 18787), Handler) as server:
         server.recognizer = recognizer
-        server.inference = threading.Lock()
         print(f"{recognizer.name} ready on loopback", flush=True)
         server.serve_forever()

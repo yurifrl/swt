@@ -71,8 +71,10 @@ kubectl --context admin@talos-default -n swt logs deployment/swt -c worker --tai
 
 ## Recovery and performance
 
-- Two worker slots let a short recording progress during a long one. Polls
-  run separately and never overlap. The two-second setting controls detection
+- Two worker slots let a short recording progress during a long one. Locally,
+  a memo up to 28 seconds can run alongside a meeting. Longer sections take
+  turns to keep memory bounded. Polls run separately and never overlap.
+  The two-second setting controls detection
   after cloud completion. Upload, download, recognition and vault latency vary.
 - A [login sidecar](poc/login/README.md) signs in with an ephemeral Chromium
   profile on startup and session expiry. It alone receives the Soundcore
