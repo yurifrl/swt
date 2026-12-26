@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "_type": "issue",
+  "id": "Obsidian-xa3.16",
+  "title": "Event stream (SSE)",
+  "description": "Daemon emits structured events: sync.started/completed, download.started/progress/done, audio.ready (v0.2 hook, no consumers), error. Replayable from events table on reconnect.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "3260068+yurifrl@users.noreply.github.com",
+  "assignee": null,
+  "created_by": "Yuri",
+  "created_at": "2026-05-25T00:24:50.000Z",
+  "updated_at": "2026-05-25T00:24:50.000Z",
+  "started_at": null,
+  "closed_at": null,
+  "due_at": null,
+  "defer_until": null,
+  "parent": null,
+  "sprint": null,
+  "labels": [
+    "daemon",
+    "epic",
+    "swt"
+  ],
+  "notes": null,
+  "design": null,
+  "acceptance_criteria": "CLI `swt status --watch` and menubar both consume the same stream.",
+  "estimated_minutes": null,
+  "spec_id": null,
+  "external_ref": null,
+  "branch": null,
+  "metadata": {},
+  "attachments": [],
+  "dependencies": [
+    {
+      "issue_id": "Obsidian-xa3.16",
+      "depends_on_id": "Obsidian-xa3",
+      "type": "parent-child",
+      "created_at": "2026-05-24T21:24:50.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    },
+    {
+      "issue_id": "Obsidian-xa3.16",
+      "depends_on_id": "Obsidian-xa3.15",
+      "type": "blocks",
+      "created_at": "2026-05-24T21:27:35.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    }
+  ],
+  "dependency_count": 2,
+  "dependent_count": 2,
+  "comments": [],
+  "comment_count": 0
+}

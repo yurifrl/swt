@@ -1,0 +1,6 @@
+{
+  "prefix": "Obsidian",
+  "storage": {
+    "backend": "file"
+  }
+}

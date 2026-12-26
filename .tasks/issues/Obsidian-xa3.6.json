@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "_type": "issue",
+  "id": "Obsidian-xa3.6",
+  "title": "SQLite schema + migrations (modernc.org/sqlite, pure Go)",
+  "description": "Tables: notes, jobs, downloads (history), config, auth, events. WAL mode, fsync on commit. Migration runner (sequential SQL files). Schema must include holes for transcripts/summaries (unused in v0.1).",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "3260068+yurifrl@users.noreply.github.com",
+  "assignee": null,
+  "created_by": "Yuri",
+  "created_at": "2026-05-25T00:24:37.000Z",
+  "updated_at": "2026-05-25T00:24:37.000Z",
+  "started_at": null,
+  "closed_at": null,
+  "due_at": null,
+  "defer_until": null,
+  "parent": null,
+  "sprint": null,
+  "labels": [
+    "epic",
+    "foundation",
+    "storage",
+    "swt"
+  ],
+  "notes": null,
+  "design": "notes: note_id PK, raw_json, last_seen_at, audio_status, etc.\njobs: id PK, kind, payload, attempts, next_run_at, last_error\ndownloads: id PK, note_id, path, sha256, size, downloaded_at — append-only, files-are-transient model\nconfig: key/value\nauth: blob (encrypted? or rely on store layer)\nevents: append-only log for SSE replay",
+  "acceptance_criteria": "Migrations run idempotently. `swt doctor` reports schema version.",
+  "estimated_minutes": null,
+  "spec_id": null,
+  "external_ref": null,
+  "branch": null,
+  "metadata": {},
+  "attachments": [],
+  "dependencies": [
+    {
+      "issue_id": "Obsidian-xa3.6",
+      "depends_on_id": "Obsidian-xa3",
+      "type": "parent-child",
+      "created_at": "2026-05-24T21:24:36.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    },
+    {
+      "issue_id": "Obsidian-xa3.6",
+      "depends_on_id": "Obsidian-xa3.5",
+      "type": "blocks",
+      "created_at": "2026-05-24T21:26:48.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    }
+  ],
+  "dependency_count": 2,
+  "dependent_count": 3,
+  "comments": [],
+  "comment_count": 0
+}

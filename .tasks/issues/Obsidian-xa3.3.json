@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "_type": "issue",
+  "id": "Obsidian-xa3.3",
+  "title": "SPIKE: Soundcore rate-limit probe",
+  "description": "Gentle ramp on /app/audio/note/list and /app/audio/note/download_audio: 1/s → 5/s → 10/s. Find the friendly ceiling. Do NOT bench. Account safety first.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "3260068+yurifrl@users.noreply.github.com",
+  "assignee": null,
+  "created_by": "Yuri",
+  "created_at": "2026-05-25T00:24:32.000Z",
+  "updated_at": "2026-05-25T00:24:32.000Z",
+  "started_at": null,
+  "closed_at": null,
+  "due_at": null,
+  "defer_until": null,
+  "parent": null,
+  "sprint": null,
+  "labels": [
+    "epic",
+    "reliability",
+    "spike",
+    "swt"
+  ],
+  "notes": null,
+  "design": null,
+  "acceptance_criteria": "Documented safe-default rate (e.g., 'list ≤ 1/min, download ≤ 4 concurrent'). Add to recon doc.",
+  "estimated_minutes": null,
+  "spec_id": null,
+  "external_ref": null,
+  "branch": null,
+  "metadata": {},
+  "attachments": [],
+  "dependencies": [
+    {
+      "issue_id": "Obsidian-xa3.3",
+      "depends_on_id": "Obsidian-xa3",
+      "type": "parent-child",
+      "created_at": "2026-05-24T21:24:32.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    }
+  ],
+  "dependency_count": 1,
+  "dependent_count": 0,
+  "comments": [],
+  "comment_count": 0
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "_type": "issue",
+  "id": "Obsidian-xa3.15",
+  "title": "IPC: Unix socket + tiny HTTP API",
+  "description": "Endpoints: GET /status, GET /notes, POST /sync, POST /download/{id}, POST /pause, POST /resume, GET /events (SSE). Localhost-only. Auth via socket file permissions (0600 on user-owned dir).",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "3260068+yurifrl@users.noreply.github.com",
+  "assignee": null,
+  "created_by": "Yuri",
+  "created_at": "2026-05-25T00:24:49.000Z",
+  "updated_at": "2026-05-25T00:24:49.000Z",
+  "started_at": null,
+  "closed_at": null,
+  "due_at": null,
+  "defer_until": null,
+  "parent": null,
+  "sprint": null,
+  "labels": [
+    "api",
+    "daemon",
+    "epic",
+    "swt"
+  ],
+  "notes": null,
+  "design": null,
+  "acceptance_criteria": "All endpoints documented + smoke-tested. SSE survives client disconnect/reconnect cleanly.",
+  "estimated_minutes": null,
+  "spec_id": null,
+  "external_ref": null,
+  "branch": null,
+  "metadata": {},
+  "attachments": [],
+  "dependencies": [
+    {
+      "issue_id": "Obsidian-xa3.15",
+      "depends_on_id": "Obsidian-xa3",
+      "type": "parent-child",
+      "created_at": "2026-05-24T21:24:48.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    },
+    {
+      "issue_id": "Obsidian-xa3.15",
+      "depends_on_id": "Obsidian-xa3.14",
+      "type": "blocks",
+      "created_at": "2026-05-24T21:27:32.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    }
+  ],
+  "dependency_count": 2,
+  "dependent_count": 3,
+  "comments": [],
+  "comment_count": 0
+}

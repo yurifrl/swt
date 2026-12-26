@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "_type": "issue",
+  "id": "Obsidian-xa3.7",
+  "title": "Soundcore API client (pure Go)",
+  "description": "Port the working POC's HTTP layer. Methods: List, Query, DownloadAudio. Auth header injection, 401 detection (returns sentinel error). go-vcr or similar for replay tests.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "3260068+yurifrl@users.noreply.github.com",
+  "assignee": null,
+  "created_by": "Yuri",
+  "created_at": "2026-05-25T00:24:38.000Z",
+  "updated_at": "2026-05-25T00:24:38.000Z",
+  "started_at": null,
+  "closed_at": null,
+  "due_at": null,
+  "defer_until": null,
+  "parent": null,
+  "sprint": null,
+  "labels": [
+    "client",
+    "epic",
+    "swt"
+  ],
+  "notes": null,
+  "design": null,
+  "acceptance_criteria": "Contract tests pass against recorded cassettes. Real-account smoke test passes.",
+  "estimated_minutes": null,
+  "spec_id": null,
+  "external_ref": null,
+  "branch": null,
+  "metadata": {},
+  "attachments": [],
+  "dependencies": [
+    {
+      "issue_id": "Obsidian-xa3.7",
+      "depends_on_id": "Obsidian-xa3",
+      "type": "parent-child",
+      "created_at": "2026-05-24T21:24:38.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    },
+    {
+      "issue_id": "Obsidian-xa3.7",
+      "depends_on_id": "Obsidian-xa3.9",
+      "type": "blocks",
+      "created_at": "2026-05-24T21:27:00.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    }
+  ],
+  "dependency_count": 2,
+  "dependent_count": 2,
+  "comments": [],
+  "comment_count": 0
+}

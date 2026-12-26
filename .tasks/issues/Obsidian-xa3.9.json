@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "_type": "issue",
+  "id": "Obsidian-xa3.9",
+  "title": "Auth store abstraction + resolution chain",
+  "description": "Read auth from env vars only (SWT_UID, SWT_TOKEN, SWT_GTOKEN, SWT_OPENUDID). Fail loudly if any missing. No 1Password / keychain / cmux / file fallback in v0.1.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "3260068+yurifrl@users.noreply.github.com",
+  "assignee": null,
+  "created_by": "Yuri",
+  "created_at": "2026-05-25T00:24:41.000Z",
+  "updated_at": "2026-05-25T13:20:00.000Z",
+  "started_at": null,
+  "closed_at": null,
+  "due_at": null,
+  "defer_until": null,
+  "parent": null,
+  "sprint": null,
+  "labels": [
+    "auth",
+    "epic",
+    "swt"
+  ],
+  "notes": "POC done in poc/login/swt-login.js. Reads SWT_SOUNDCORE_EMAIL+SWT_SOUNDCORE_PASSWORD from env (resolved from 1Password via task envs:op), drives headless Chromium to log in, captures uid/token/gtoken/openudid from the first authed XHR. Tokens print as export lines or --out FILE. Verified: list returns 50 notes.",
+  "design": null,
+  "acceptance_criteria": "Daemon refuses to start if any of the 4 env vars is missing. `swt auth status` prints which are set/unset (values masked).",
+  "estimated_minutes": null,
+  "spec_id": null,
+  "external_ref": null,
+  "branch": null,
+  "metadata": {},
+  "attachments": [],
+  "dependencies": [
+    {
+      "issue_id": "Obsidian-xa3.9",
+      "depends_on_id": "Obsidian-xa3",
+      "type": "parent-child",
+      "created_at": "2026-05-24T21:24:40.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    },
+    {
+      "issue_id": "Obsidian-xa3.9",
+      "depends_on_id": "Obsidian-xa3.5",
+      "type": "blocks",
+      "created_at": "2026-05-24T21:26:57.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    }
+  ],
+  "dependency_count": 2,
+  "dependent_count": 2,
+  "comments": [],
+  "comment_count": 0
+}

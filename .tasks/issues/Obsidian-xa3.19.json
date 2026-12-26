@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "_type": "issue",
+  "id": "Obsidian-xa3.19",
+  "title": "Swift menubar app (SWT.app)",
+  "description": "Native AppKit/SwiftUI menubar app. Talks to swtd over loopback HTTP/SSE. Shows: daemon status (running/stopped + start/stop/restart buttons), sync state, last/next sync, quota, recent 5 downloads w/ progress, pause/resume, open output folder, sync now, preferences, quit. Independent lifecycle from daemon (quitting menubar must not stop daemon).",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "3260068+yurifrl@users.noreply.github.com",
+  "assignee": null,
+  "created_by": "Yuri",
+  "created_at": "2026-05-25T00:24:54.000Z",
+  "updated_at": "2026-05-25T00:24:54.000Z",
+  "started_at": null,
+  "closed_at": null,
+  "due_at": null,
+  "defer_until": null,
+  "parent": null,
+  "sprint": null,
+  "labels": [
+    "epic",
+    "menubar",
+    "swift",
+    "swt"
+  ],
+  "notes": null,
+  "design": "Single-file SwiftUI app. NSStatusItem + Menu. Polls /status every 2s; subscribes to /events SSE for progress. Daemon control buttons call swtctl helper or launchctl directly.",
+  "acceptance_criteria": "Menubar matches CLI status. All four daemon-on/off × menubar-on/off combinations behave correctly.",
+  "estimated_minutes": null,
+  "spec_id": null,
+  "external_ref": null,
+  "branch": null,
+  "metadata": {},
+  "attachments": [],
+  "dependencies": [
+    {
+      "issue_id": "Obsidian-xa3.19",
+      "depends_on_id": "Obsidian-xa3",
+      "type": "parent-child",
+      "created_at": "2026-05-24T21:24:54.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    },
+    {
+      "issue_id": "Obsidian-xa3.19",
+      "depends_on_id": "Obsidian-xa3.15",
+      "type": "blocks",
+      "created_at": "2026-05-24T21:27:47.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    },
+    {
+      "issue_id": "Obsidian-xa3.19",
+      "depends_on_id": "Obsidian-xa3.16",
+      "type": "blocks",
+      "created_at": "2026-05-24T21:27:50.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    }
+  ],
+  "dependency_count": 3,
+  "dependent_count": 1,
+  "comments": [],
+  "comment_count": 0
+}

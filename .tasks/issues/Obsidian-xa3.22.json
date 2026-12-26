@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "_type": "issue",
+  "id": "Obsidian-xa3.22",
+  "title": "Soak test: 7-day run on real account",
+  "description": "Run swtd for a week. Monitor: memory growth, zombie jobs, DB lock errors, leaked file handles, retry storms. Capture metrics every hour.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "3260068+yurifrl@users.noreply.github.com",
+  "assignee": null,
+  "created_by": "Yuri",
+  "created_at": "2026-05-25T00:24:59.000Z",
+  "updated_at": "2026-05-25T00:24:59.000Z",
+  "started_at": null,
+  "closed_at": null,
+  "due_at": null,
+  "defer_until": null,
+  "parent": null,
+  "sprint": null,
+  "labels": [
+    "epic",
+    "reliability",
+    "swt",
+    "testing"
+  ],
+  "notes": null,
+  "design": null,
+  "acceptance_criteria": "No memory growth >20MB over 7d. No DB locks. No retry storms. Logged metrics in session note.",
+  "estimated_minutes": null,
+  "spec_id": null,
+  "external_ref": null,
+  "branch": null,
+  "metadata": {},
+  "attachments": [],
+  "dependencies": [
+    {
+      "issue_id": "Obsidian-xa3.22",
+      "depends_on_id": "Obsidian-xa3",
+      "type": "parent-child",
+      "created_at": "2026-05-24T21:24:58.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    },
+    {
+      "issue_id": "Obsidian-xa3.22",
+      "depends_on_id": "Obsidian-xa3.21",
+      "type": "blocks",
+      "created_at": "2026-05-24T21:28:01.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    }
+  ],
+  "dependency_count": 2,
+  "dependent_count": 0,
+  "comments": [],
+  "comment_count": 0
+}

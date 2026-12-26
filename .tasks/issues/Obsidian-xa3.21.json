@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "_type": "issue",
+  "id": "Obsidian-xa3.21",
+  "title": "Integration checklist (manual, real account)",
+  "description": "Run through the v0.1 integration checklist: first-run auth, sync, download --all (with concurrency cap), kill -9 mid-download + resume, network drop + recover, token rotation, menubar parity with CLI, menubar quit doesn't stop daemon, launchd auto-start across reboot.",
+  "status": "open",
+  "priority": 2,
+  "issue_type": "task",
+  "owner": "3260068+yurifrl@users.noreply.github.com",
+  "assignee": null,
+  "created_by": "Yuri",
+  "created_at": "2026-05-25T00:24:57.000Z",
+  "updated_at": "2026-05-25T00:24:57.000Z",
+  "started_at": null,
+  "closed_at": null,
+  "due_at": null,
+  "defer_until": null,
+  "parent": null,
+  "sprint": null,
+  "labels": [
+    "epic",
+    "swt",
+    "testing"
+  ],
+  "notes": null,
+  "design": null,
+  "acceptance_criteria": "Checklist signed off in a session note (Docs/SWT v0.1 Integration <date>.md).",
+  "estimated_minutes": null,
+  "spec_id": null,
+  "external_ref": null,
+  "branch": null,
+  "metadata": {},
+  "attachments": [],
+  "dependencies": [
+    {
+      "issue_id": "Obsidian-xa3.21",
+      "depends_on_id": "Obsidian-xa3",
+      "type": "parent-child",
+      "created_at": "2026-05-24T21:24:57.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    },
+    {
+      "issue_id": "Obsidian-xa3.21",
+      "depends_on_id": "Obsidian-xa3.17",
+      "type": "blocks",
+      "created_at": "2026-05-24T21:27:52.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    },
+    {
+      "issue_id": "Obsidian-xa3.21",
+      "depends_on_id": "Obsidian-xa3.18",
+      "type": "blocks",
+      "created_at": "2026-05-24T21:27:55.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    },
+    {
+      "issue_id": "Obsidian-xa3.21",
+      "depends_on_id": "Obsidian-xa3.19",
+      "type": "blocks",
+      "created_at": "2026-05-24T21:27:58.000Z",
+      "created_by": "Yuri",
+      "metadata": {}
+    }
+  ],
+  "dependency_count": 4,
+  "dependent_count": 1,
+  "comments": [],
+  "comment_count": 0
+}
