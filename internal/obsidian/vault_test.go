@@ -19,6 +19,40 @@ func testJob() core.Job {
 	}
 }
 
+func TestReadyChecksAuthenticationWithoutOpeningNotes(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		code int
+		body string
+		want bool
+	}{
+		{"authenticated", 200, `{"authenticated":true,"status":"OK"}`, true},
+		{"wrong key", 200, `{"authenticated":false}`, false},
+		{"missing field", 200, `{"status":"OK"}`, false},
+		{"proxy page", 200, "<html>offline</html>", false},
+		{"unavailable", 503, `{"authenticated":true}`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodGet || r.URL.RequestURI() != "/api/" ||
+					r.Header.Get("Authorization") != "Bearer test" || r.Header.Get("Accept") != "application/json" {
+					t.Error("expected authenticated GET at the plugin root")
+				}
+				w.WriteHeader(tc.code)
+				io.WriteString(w, tc.body)
+			}))
+			defer srv.Close()
+			v, err := New(srv.URL+"/api/", "Notes", "test", time.UTC)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if v.Ready(t.Context()) != tc.want {
+				t.Errorf("expected ready=%v", tc.want)
+			}
+		})
+	}
+}
+
 func TestCreateAndRecoverAfterMissedAck(t *testing.T) {
 	var doc []byte
 	var writes int

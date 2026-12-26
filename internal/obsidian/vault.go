@@ -19,6 +19,7 @@ import (
 )
 
 type Vault struct {
+	root string
 	base url.URL
 	key  string
 	zone *time.Location
@@ -36,9 +37,21 @@ func New(endpoint, folder, key string, zone *time.Location) (*Vault, error) {
 	if folder == "" || folder == "." || folder == ".." || strings.HasPrefix(folder, "../") || path.Clean(folder) != folder || strings.ContainsAny(folder, "\\%\r\n") {
 		return nil, errors.New("invalid vault folder")
 	}
-	u.Path = path.Join(u.Path, "vault", folder)
+	u.Path = strings.TrimRight(u.Path, "/") + "/"
 	u.RawPath = ""
-	return &Vault{base: *u, key: key, zone: zone}, nil
+	root := u.String()
+	u.Path = path.Join(u.Path, "vault", folder)
+	return &Vault{root: root, base: *u, key: key, zone: zone}, nil
+}
+
+// Ready checks the plugin without opening any notes. Its status endpoint
+// also returns HTTP 200 when the supplied token is invalid.
+func (v *Vault) Ready(ctx context.Context) bool {
+	ctx, cancel := context.WithTimeout(ctx, 1500*time.Millisecond)
+	defer cancel()
+	data, err := v.request(ctx, v.root, http.MethodGet, nil)
+	var status struct{ Authenticated bool }
+	return err == nil && json.Unmarshal(data, &status) == nil && status.Authenticated
 }
 
 func (v *Vault) note(j core.Job) (string, string, []byte) {
@@ -77,6 +90,10 @@ func (v *Vault) request(ctx context.Context, endpoint, method string, body []byt
 		return nil, errors.New("invalid Obsidian request")
 	}
 	req.Header.Set("Authorization", "Bearer "+v.key)
+	if endpoint == v.root {
+		req.Header.Set("Accept", "application/json")
+		return httpx.Do(req, 64<<10)
+	}
 	req.Header.Set("Accept", "text/markdown")
 	if method == http.MethodPut {
 		req.Header.Set("Content-Type", "text/markdown")

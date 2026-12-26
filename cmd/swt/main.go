@@ -56,7 +56,7 @@ func run(ctx context.Context) error {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
-		if !worker.Ready() || !asr.Ready(r.Context()) || !store.Healthy(r.Context()) {
+		if !worker.Ready() || !asr.Ready(r.Context()) || !store.Healthy(r.Context()) || !vault.Ready(r.Context()) {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			return
 		}

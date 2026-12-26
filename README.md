@@ -89,7 +89,9 @@ kubectl --context admin@talos-default -n swt logs deployment/swt -c worker --tai
   existing notes. After acknowledgement SQLite clears the text and title and
   keeps the ID. Treat the volume and its backups as private.
 - `/livez` reports process health. `/readyz` checks discovery, local model
-  readiness and persistent job failures. Logs report `download_ms`, `asr_ms`
+  readiness, persistent job failures and authentication at the Obsidian
+  plugin's status endpoint. An unavailable vault makes the pod unready while
+  polling, transcription and delivery retries continue. Logs report `download_ms`, `asr_ms`
   and `seen_to_vault_ms` without recording text, login headers or signed URLs.
   After changing a secret, roll the pod through GitOps to reload its environment.
 
