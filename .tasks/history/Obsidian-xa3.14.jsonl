@@ -1,0 +1,4 @@
+{"issue_id":"Obsidian-xa3.14","action":"save","at":"2026-12-26T03:13:49.536Z","actor":null,"data":{"status":"open","title":"Daemon process: swtd"}}
+{"issue_id":"Obsidian-xa3.14","action":"dependency_added","at":"2026-12-26T03:13:49.536Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}
+{"issue_id":"Obsidian-xa3.14","action":"dependency_added","at":"2026-12-26T03:13:49.536Z","actor":"Yuri","data":{"target":"Obsidian-xa3.11","type":"blocks"}}
+{"issue_id":"Obsidian-xa3.14","action":"dependency_added","at":"2026-12-26T03:13:49.536Z","actor":"Yuri","data":{"target":"Obsidian-xa3.12","type":"blocks"}}

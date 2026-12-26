@@ -1,0 +1,2 @@
+{"issue_id":"Obsidian-xa3.4","action":"save","at":"2026-12-26T03:13:49.545Z","actor":null,"data":{"status":"open","title":"SPIKE: parallel download behavior on S3 presigned URLs"}}
+{"issue_id":"Obsidian-xa3.4","action":"dependency_added","at":"2026-12-26T03:13:49.545Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}

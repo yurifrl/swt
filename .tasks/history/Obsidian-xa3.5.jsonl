@@ -1,0 +1,2 @@
+{"issue_id":"Obsidian-xa3.5","action":"save","at":"2026-12-26T03:13:49.545Z","actor":null,"data":{"status":"open","title":"Bootstrap repo: pure-Go module, no CGO"}}
+{"issue_id":"Obsidian-xa3.5","action":"dependency_added","at":"2026-12-26T03:13:49.545Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}

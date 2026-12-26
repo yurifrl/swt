@@ -1,0 +1,3 @@
+{"issue_id":"Obsidian-xa3.9","action":"save","at":"2026-12-26T03:13:49.541Z","actor":null,"data":{"status":"open","title":"Auth store abstraction + resolution chain"}}
+{"issue_id":"Obsidian-xa3.9","action":"dependency_added","at":"2026-12-26T03:13:49.541Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}
+{"issue_id":"Obsidian-xa3.9","action":"dependency_added","at":"2026-12-26T03:13:49.541Z","actor":"Yuri","data":{"target":"Obsidian-xa3.5","type":"blocks"}}

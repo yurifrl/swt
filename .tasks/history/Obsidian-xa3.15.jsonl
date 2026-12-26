@@ -1,0 +1,3 @@
+{"issue_id":"Obsidian-xa3.15","action":"save","at":"2026-12-26T03:13:49.535Z","actor":null,"data":{"status":"open","title":"IPC: Unix socket + tiny HTTP API"}}
+{"issue_id":"Obsidian-xa3.15","action":"dependency_added","at":"2026-12-26T03:13:49.535Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}
+{"issue_id":"Obsidian-xa3.15","action":"dependency_added","at":"2026-12-26T03:13:49.535Z","actor":"Yuri","data":{"target":"Obsidian-xa3.14","type":"blocks"}}

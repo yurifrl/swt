@@ -1,0 +1,4 @@
+{"issue_id":"Obsidian-xa3.19","action":"save","at":"2026-12-26T03:13:49.531Z","actor":null,"data":{"status":"open","title":"Swift menubar app (SWT.app)"}}
+{"issue_id":"Obsidian-xa3.19","action":"dependency_added","at":"2026-12-26T03:13:49.531Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}
+{"issue_id":"Obsidian-xa3.19","action":"dependency_added","at":"2026-12-26T03:13:49.531Z","actor":"Yuri","data":{"target":"Obsidian-xa3.15","type":"blocks"}}
+{"issue_id":"Obsidian-xa3.19","action":"dependency_added","at":"2026-12-26T03:13:49.532Z","actor":"Yuri","data":{"target":"Obsidian-xa3.16","type":"blocks"}}

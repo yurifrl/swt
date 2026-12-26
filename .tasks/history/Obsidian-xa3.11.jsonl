@@ -1,0 +1,4 @@
+{"issue_id":"Obsidian-xa3.11","action":"save","at":"2026-12-26T03:13:49.539Z","actor":null,"data":{"status":"open","title":"Sync scheduler (12h interval)"}}
+{"issue_id":"Obsidian-xa3.11","action":"dependency_added","at":"2026-12-26T03:13:49.539Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}
+{"issue_id":"Obsidian-xa3.11","action":"dependency_added","at":"2026-12-26T03:13:49.540Z","actor":"Yuri","data":{"target":"Obsidian-xa3.6","type":"blocks"}}
+{"issue_id":"Obsidian-xa3.11","action":"dependency_added","at":"2026-12-26T03:13:49.540Z","actor":"Yuri","data":{"target":"Obsidian-xa3.7","type":"blocks"}}

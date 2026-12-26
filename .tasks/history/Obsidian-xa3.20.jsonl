@@ -1,0 +1,2 @@
+{"issue_id":"Obsidian-xa3.20","action":"save","at":"2026-12-26T03:13:49.530Z","actor":null,"data":{"status":"open","title":"Test harness: unit + contract (cassette) tests"}}
+{"issue_id":"Obsidian-xa3.20","action":"dependency_added","at":"2026-12-26T03:13:49.530Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}

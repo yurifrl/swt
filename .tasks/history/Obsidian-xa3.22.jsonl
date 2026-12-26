@@ -1,0 +1,3 @@
+{"issue_id":"Obsidian-xa3.22","action":"save","at":"2026-12-26T03:13:49.527Z","actor":null,"data":{"status":"open","title":"Soak test: 7-day run on real account"}}
+{"issue_id":"Obsidian-xa3.22","action":"dependency_added","at":"2026-12-26T03:13:49.528Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}
+{"issue_id":"Obsidian-xa3.22","action":"dependency_added","at":"2026-12-26T03:13:49.528Z","actor":"Yuri","data":{"target":"Obsidian-xa3.21","type":"blocks"}}

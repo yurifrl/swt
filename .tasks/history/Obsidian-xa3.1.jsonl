@@ -1,0 +1,2 @@
+{"issue_id":"Obsidian-xa3.1","action":"save","at":"2026-12-26T03:13:49.547Z","actor":null,"data":{"status":"deferred","title":"SPIKE: confirm cmux-driven auth capture flow (programmatic)"}}
+{"issue_id":"Obsidian-xa3.1","action":"dependency_added","at":"2026-12-26T03:13:49.547Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}

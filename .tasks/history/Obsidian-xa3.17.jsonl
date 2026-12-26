@@ -1,0 +1,4 @@
+{"issue_id":"Obsidian-xa3.17","action":"save","at":"2026-12-26T03:13:49.533Z","actor":null,"data":{"status":"open","title":"swt CLI: list, sync, download, status, pause, resume, logs"}}
+{"issue_id":"Obsidian-xa3.17","action":"dependency_added","at":"2026-12-26T03:13:49.533Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}
+{"issue_id":"Obsidian-xa3.17","action":"dependency_added","at":"2026-12-26T03:13:49.534Z","actor":"Yuri","data":{"target":"Obsidian-xa3.15","type":"blocks"}}
+{"issue_id":"Obsidian-xa3.17","action":"dependency_added","at":"2026-12-26T03:13:49.534Z","actor":"Yuri","data":{"target":"Obsidian-xa3.16","type":"blocks"}}

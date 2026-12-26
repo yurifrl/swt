@@ -1,0 +1,5 @@
+{"issue_id":"Obsidian-xa3.21","action":"save","at":"2026-12-26T03:13:49.528Z","actor":null,"data":{"status":"open","title":"Integration checklist (manual, real account)"}}
+{"issue_id":"Obsidian-xa3.21","action":"dependency_added","at":"2026-12-26T03:13:49.529Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}
+{"issue_id":"Obsidian-xa3.21","action":"dependency_added","at":"2026-12-26T03:13:49.529Z","actor":"Yuri","data":{"target":"Obsidian-xa3.17","type":"blocks"}}
+{"issue_id":"Obsidian-xa3.21","action":"dependency_added","at":"2026-12-26T03:13:49.529Z","actor":"Yuri","data":{"target":"Obsidian-xa3.18","type":"blocks"}}
+{"issue_id":"Obsidian-xa3.21","action":"dependency_added","at":"2026-12-26T03:13:49.529Z","actor":"Yuri","data":{"target":"Obsidian-xa3.19","type":"blocks"}}

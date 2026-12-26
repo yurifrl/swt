@@ -1,0 +1,5 @@
+{"issue_id":"Obsidian-xa3.12","action":"save","at":"2026-12-26T03:13:49.538Z","actor":null,"data":{"status":"open","title":"Download worker pool (default 3, configurable)"}}
+{"issue_id":"Obsidian-xa3.12","action":"dependency_added","at":"2026-12-26T03:13:49.538Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}
+{"issue_id":"Obsidian-xa3.12","action":"dependency_added","at":"2026-12-26T03:13:49.538Z","actor":"Yuri","data":{"target":"Obsidian-xa3.6","type":"blocks"}}
+{"issue_id":"Obsidian-xa3.12","action":"dependency_added","at":"2026-12-26T03:13:49.539Z","actor":"Yuri","data":{"target":"Obsidian-xa3.7","type":"blocks"}}
+{"issue_id":"Obsidian-xa3.12","action":"dependency_added","at":"2026-12-26T03:13:49.539Z","actor":"Yuri","data":{"target":"Obsidian-xa3.8","type":"blocks"}}

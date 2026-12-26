@@ -1,0 +1,4 @@
+{"issue_id":"Obsidian-xa3.10","action":"save","at":"2026-12-26T03:13:49.540Z","actor":null,"data":{"status":"deferred","title":"cmux auth method (fallback)"}}
+{"issue_id":"Obsidian-xa3.10","action":"dependency_added","at":"2026-12-26T03:13:49.540Z","actor":"Yuri","data":{"target":"Obsidian-xa3","type":"parent-child"}}
+{"issue_id":"Obsidian-xa3.10","action":"dependency_added","at":"2026-12-26T03:13:49.540Z","actor":"Yuri","data":{"target":"Obsidian-xa3.1","type":"blocks"}}
+{"issue_id":"Obsidian-xa3.10","action":"dependency_added","at":"2026-12-26T03:13:49.541Z","actor":"Yuri","data":{"target":"Obsidian-xa3.9","type":"blocks"}}
