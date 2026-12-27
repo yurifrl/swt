@@ -120,6 +120,12 @@ the path is occupied by a different file. Keep the swt volume intact so the
 worker can retry. For the plugin route only, check the proxy's connection
 to the Local REST API plugin on `127.0.0.1:27124`.
 
+If the writer returns 204 inside the Obsidian pod but kubelet reports a
+probe timeout, check the Obsidian NetworkPolicy. [Istio ambient](https://istio.io/latest/docs/ambient/usage/networkpolicy/)
+rewrites kubelet probe traffic. In the IPv4 home cluster the policy allows
+the probe source `169.254.7.127/32` on the writer port. A failed probe keeps
+the pod out of the service's ready endpoints and blocks delivery.
+
 ### Moving a pending transcript between workers
 
 If a replacement worker skipped a previously eligible recording because it
@@ -152,4 +158,4 @@ python3.12 -m venv /tmp/swt-venv
 ```
 
 The [v0.1 design](docs/design-v0.md) and [original client investigation](docs/soundcore-recon.md)
-are historical. The Kubernetes worker is the v0.2 implementation.
+are historical. The current worker and deployment are described above.
