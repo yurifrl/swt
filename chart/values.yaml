@@ -1,7 +1,7 @@
 # A single immutable tag covers the worker, login and local model images.
 image:
   repository: ghcr.io/yurifrl/swt
-  tag: sha-dec4e852201b55d24cd4fd0892284f2d8f738002
+  tag: sha-7add45535a5fc6849513a74b024b834ee83f7462
   pullPolicy: IfNotPresent
 
 pollInterval: 2s
