@@ -1,12 +1,78 @@
 package queue
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
 
 	"github.com/yurifrl/swt/internal/core"
 )
+
+func TestRestoreOnlySkippedJobsWhileWorkerIsRunning(t *testing.T) {
+	ctx := t.Context()
+	now := time.UnixMilli(1_800_000_000_456)
+	path := filepath.Join(t.TempDir(), "work queue.db")
+	job := core.Job{
+		Recording: core.Recording{
+			ID: "skipped", Title: "Prior run", Created: now.Add(-30 * time.Hour).Unix(),
+			DurationMS: 12000, Status: "completed",
+		},
+		Seen: now.Add(-6 * time.Hour), Model: "local/cohere/transcribe-2-nano", Text: "Saved transcript",
+	}
+	if err := Restore(ctx, path, job); err == nil {
+		t.Fatal("missing queue accepted")
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatal("restore created a new database")
+	}
+	s := openStore(t, path)
+	entries := []core.Recording{
+		job.Recording,
+		{ID: "other", Created: job.Created, Status: "completed"},
+		{ID: "busy", Created: now.Unix(), Status: "completed"},
+	}
+	if n, err := s.Discover(ctx, entries, now); err != nil || n != 1 {
+		t.Fatal(n, err)
+	}
+	take(t, s, now, "busy")
+	for _, change := range []func(*core.Job){
+		func(j *core.Job) { j.ID = "missing" },
+		func(j *core.Job) { j.ID = "busy" },
+		func(j *core.Job) { j.Recycled = true },
+		func(j *core.Job) { j.Status = "uploading" },
+		func(j *core.Job) { j.Text = " " },
+		func(j *core.Job) { j.Model = "bad\n---" },
+		func(j *core.Job) { j.Created-- }, // Older than 24 h at the original scan.
+		func(j *core.Job) { j.Created = j.Seen.Unix() + 1 },
+		func(j *core.Job) { j.Created = now.Add(-24 * time.Hour).Unix() },
+	} {
+		invalid := job
+		change(&invalid)
+		if err := Restore(ctx, path, invalid); err == nil {
+			t.Fatal("invalid restore accepted")
+		}
+	}
+	take(t, s, now, "")
+	if err := Restore(ctx, path, job); err != nil {
+		t.Fatal(err)
+	}
+	if err := Restore(ctx, path, job); err == nil {
+		t.Fatal("duplicate restore accepted")
+	}
+	got := take(t, s, now, job.ID)
+	if got.Title != job.Title || got.Created != job.Created || got.DurationMS != job.DurationMS ||
+		!got.Seen.Equal(job.Seen) || got.Text != job.Text || got.Model != job.Model {
+		t.Fatal("staged job did not round-trip")
+	}
+	if err := s.Done(ctx, job.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := Restore(ctx, path, job); err == nil {
+		t.Fatal("restored an acknowledged recording")
+	}
+	take(t, s, now, "") // No unrelated skipped or in-flight job was released.
+}
 
 func openStore(t *testing.T, path string) *Store {
 	t.Helper()

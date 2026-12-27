@@ -2,8 +2,11 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -27,7 +30,35 @@ func env(key, fallback string) string {
 	return fallback
 }
 
-func run(ctx context.Context) error {
+// restore accepts private data only on stdin. Don't log JSON errors, which
+// can include field names or the user's recording metadata.
+func restore(ctx context.Context, path string, stdin io.Reader) error {
+	const limit = 8 << 20
+	data, err := io.ReadAll(io.LimitReader(stdin, limit+1))
+	if err != nil || len(data) > limit {
+		return errors.New("cannot read staged job (maximum 8 MiB)")
+	}
+	var j core.Job
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	if decoder.Decode(&j) != nil || len(bytes.TrimSpace(data[decoder.InputOffset():])) != 0 {
+		return errors.New("expected one staged job as JSON on stdin")
+	}
+	if err := queue.Restore(ctx, path, j); err != nil {
+		return err
+	}
+	slog.Info("restored one transcript for delivery")
+	return nil
+}
+
+func run(ctx context.Context, args []string, stdin io.Reader) error {
+	dbPath := env("SWT_DB", "/data/swt.db")
+	if len(args) > 0 {
+		if len(args) != 1 || args[0] != "restore" {
+			return errors.New("usage: swt [restore]")
+		}
+		return restore(ctx, dbPath, stdin)
+	}
 	interval, err := time.ParseDuration(env("SWT_POLL_INTERVAL", "2s"))
 	if err != nil || interval < time.Second {
 		return errors.New("SWT_POLL_INTERVAL must be at least 1s")
@@ -40,7 +71,7 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	store, err := queue.Open(env("SWT_DB", "/data/swt.db"))
+	store, err := queue.Open(dbPath)
 	if err != nil {
 		return err
 	}
@@ -82,8 +113,8 @@ func run(ctx context.Context) error {
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
-	if err := run(ctx); err != nil && !errors.Is(err, context.Canceled) {
-		slog.Error("worker stopped", "error", err)
+	if err := run(ctx, os.Args[1:], os.Stdin); err != nil && !errors.Is(err, context.Canceled) {
+		slog.Error("swt stopped", "error", err)
 		os.Exit(1)
 	}
 }

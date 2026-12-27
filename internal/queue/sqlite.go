@@ -6,6 +6,9 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"net/url"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/yurifrl/swt/internal/core"
@@ -14,7 +17,10 @@ import (
 
 type Store struct{ db *sql.DB }
 
+const firstRunWindow = 24 * time.Hour
+
 const schema = `
+PRAGMA busy_timeout=5000;
 PRAGMA journal_mode=WAL;
 PRAGMA synchronous=FULL;
 PRAGMA secure_delete=ON;
@@ -79,13 +85,15 @@ func (s *Store) Discover(ctx context.Context, entries []core.Recording, now time
 		return 0, err
 	}
 	defer insert.Close()
-	cutoff := now.Add(-24 * time.Hour).Unix()
+	cutoff := now.Add(-firstRunWindow).Unix()
 	for _, n := range entries {
 		if n.ID == "" || n.Recycled {
 			continue
 		}
 		skip := initial && n.Created < cutoff
 		if skip {
+			// Keep the time of the scan. Done clears it after actual delivery,
+			// so a restore can never reopen an acknowledged recording.
 			n = core.Recording{ID: n.ID}
 		} else if n.Status != "completed" {
 			continue
@@ -108,6 +116,44 @@ func (s *Store) Discover(ctx context.Context, entries []core.Recording, now time
 		}
 	}
 	return added, tx.Commit()
+}
+
+// Restore resumes one already transcribed job from an earlier first scan.
+// Use a separate connection to the existing queue. Open is reserved for
+// worker startup because it reclaims in-flight jobs after a crash.
+func Restore(ctx context.Context, path string, j core.Job) error {
+	if j.ID == "" || j.Recycled || j.Status != "completed" || j.DurationMS <= 0 ||
+		j.Created <= 0 || j.Created > j.Seen.Unix() || j.Created < j.Seen.Add(-firstRunWindow).Unix() ||
+		strings.TrimSpace(j.Text) == "" || strings.TrimSpace(j.Model) == "" || strings.ContainsAny(j.Model, "\r\n") {
+		return errors.New("invalid or ineligible staged recording")
+	}
+	file, err := filepath.Abs(path)
+	if err != nil {
+		return err
+	}
+	u := url.URL{Scheme: "file", Path: filepath.ToSlash(file), RawQuery: "mode=rw&_pragma=busy_timeout(5000)"}
+	db, err := sql.Open("sqlite", u.String())
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	result, err := db.ExecContext(ctx, `UPDATE jobs
+        SET done=0,title=?,created=?,duration=?,seen=?,model=?,transcript=?
+        WHERE id=? AND done=1 AND running=0 AND created=0 AND seen>?
+        AND seen/1000=(SELECT first_scan FROM baseline) AND ? < seen/1000-?`,
+		j.Title, j.Created, j.DurationMS, j.Seen.UnixMilli(), j.Model, j.Text,
+		j.ID, j.Seen.UnixMilli(), j.Created, int64(firstRunWindow/time.Second))
+	if err != nil {
+		return err
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return errors.New("recording was not skipped on the first scan or has already been restored")
+	}
+	return nil
 }
 
 func (s *Store) Take(ctx context.Context, now time.Time) (*core.Job, error) {

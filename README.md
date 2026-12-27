@@ -95,6 +95,23 @@ kubectl --context admin@talos-default -n swt logs deployment/swt -c worker --tai
   and `seen_to_vault_ms` without recording text, login headers or signed URLs.
   After changing a secret, roll the pod through GitOps to reload its environment.
 
+### Moving a pending transcript between workers
+
+If a replacement worker skipped a previously eligible recording because it
+aged out before the replacement's first scan, run the following once. Supply
+one private JSON object on stdin (8 MiB maximum). Never put it in Git.
+
+```sh
+kubectl --context admin@talos-default -n swt exec -i deployment/swt -c worker -- /usr/local/bin/swt restore < private.json
+```
+
+The object contains `note_id`, `note_title`, `created_at` (Unix seconds),
+`audio_duration` (milliseconds), `audio_status` (`completed`), `Seen` (original
+discovery time in RFC 3339), `Model` and `Text`. Restore checks that the recording
+was within 24 hours of the supplied discovery time. It only reopens an ID the
+replacement skipped at startup. It leaves running and delivered jobs alone.
+The worker retries normal delivery without downloading or transcribing again.
+
 ## Development
 
 Use Go 1.26 or newer with `CGO_ENABLED=0`, FFmpeg with Opus support, Node 24+,
