@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
@@ -52,8 +53,9 @@ func (c *Client) session(ctx context.Context) (Session, error) {
 	if c.current.valid() {
 		return c.current, nil
 	}
-	// The login service rate-limits browser attempts. A refused connection
-	// during pod startup should only incur the normal poll backoff.
+	// Kubelet may still be pulling the login image when this process starts.
+	// Wait only for a refused loopback connection. Once the sidecar accepts
+	// the request its own login and rate-limit decisions must be respected.
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.loginURL, nil)
@@ -62,14 +64,26 @@ func (c *Client) session(ctx context.Context) (Session, error) {
 	}
 	req.Header.Set("X-Swt-Login", "1")
 	data, err := httpx.Do(req, 16<<10)
+	if errors.Is(err, httpx.ConnectionRefused) {
+		slog.Info("waiting for the local Soundcore login sidecar")
+	}
+	for errors.Is(err, httpx.ConnectionRefused) {
+		select {
+		case <-ctx.Done():
+			return Session{}, fmt.Errorf("waiting for login sidecar: %w", ctx.Err())
+		case <-time.After(time.Second):
+			data, err = httpx.Do(req, 16<<10)
+		}
+	}
 	if err != nil {
-		return Session{}, fmt.Errorf("sign in: %w", err)
+		return Session{}, fmt.Errorf("local Soundcore login sidecar: %w", err)
 	}
 	var s Session
 	if json.Unmarshal(data, &s) != nil || !s.valid() {
 		return Session{}, errors.New("incomplete login response")
 	}
 	c.current = s
+	slog.Info("Soundcore session ready")
 	return s, nil
 }
 

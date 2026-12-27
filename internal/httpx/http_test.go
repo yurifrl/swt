@@ -3,12 +3,34 @@ package httpx
 import (
 	"errors"
 	"fmt"
+	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
+
+func TestTransportErrorsNeverExposePrivateURLs(t *testing.T) {
+	for _, tc := range []struct {
+		cause error
+		want  TransportError
+	}{
+		{io.EOF, "connection closed before HTTP response"},
+		{syscall.ECONNRESET, "connection closed before HTTP response"},
+		{syscall.ECONNREFUSED, ConnectionRefused},
+		{&net.DNSError{Name: "private"}, "DNS lookup failed"},
+		{errors.New("private"), "network request failed"},
+	} {
+		err := transportError(&url.Error{Op: "Get", URL: "https://private.example/?token=private", Err: tc.cause})
+		if err != tc.want {
+			t.Errorf("got %v, want %v", err, tc.want)
+		}
+	}
+}
 
 func TestBoundedRedirectFreeRequests(t *testing.T) {
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

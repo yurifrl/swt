@@ -11,6 +11,10 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
+// ErrVaultOffline is reserved for a transport failure on the internal vault.
+// HTTP responses (including rate limits) use the normal retry policy.
+var ErrVaultOffline = errors.New("vault REST API unavailable")
+
 type Worker struct {
 	Source       Source
 	Queue        Queue
@@ -62,6 +66,9 @@ func (w *Worker) scan(ctx context.Context, full bool) (int, error) {
 
 func backoff(err error, failures int) time.Duration {
 	delay := min(5*time.Minute, 2*time.Second<<min(failures, 8))
+	if errors.Is(err, ErrVaultOffline) {
+		delay = min(delay, 10*time.Second)
+	}
 	var retry interface{ RetryAfter() time.Duration }
 	if errors.As(err, &retry) {
 		delay = max(delay, retry.RetryAfter())
@@ -130,7 +137,7 @@ func (w *Worker) process(ctx context.Context, j *Job) error {
 		slog.Info("transcribed", "model", j.Model, "download_ms", downloaded.Sub(start).Milliseconds(), "asr_ms", time.Since(downloaded).Milliseconds())
 	}
 	if err := w.Vault.Publish(ctx, *j); err != nil {
-		return fmt.Errorf("publish: %w", err)
+		return fmt.Errorf("publish to Obsidian: %w", err)
 	}
 	if err := w.Queue.Done(ctx, j.ID); err != nil {
 		return fmt.Errorf("acknowledge: %w", err)
@@ -156,7 +163,15 @@ func (w *Worker) consume(ctx context.Context, wake <-chan struct{}) error {
 		}
 		if err = w.process(ctx, j); err != nil && ctx.Err() == nil {
 			delay := backoff(err, j.Attempts)
-			slog.Warn("job failed", "error", err, "retry_in", delay, "attempt", j.Attempts+1)
+			attempt := j.Attempts + 1
+			if errors.Is(err, ErrVaultOffline) {
+				// Keep retrying promptly without flooding logs during an outage.
+				if attempt == 1 || attempt == 5 || attempt%30 == 0 {
+					slog.Warn("transcript queued, check the Obsidian REST plugin and proxy", "error", err, "retry_in", delay, "attempt", attempt)
+				}
+			} else {
+				slog.Warn("job failed", "error", err, "retry_in", delay, "attempt", attempt)
+			}
 			if err = w.Queue.Retry(ctx, j.ID, time.Now().Add(delay)); err != nil {
 				return fmt.Errorf("reschedule: %w", err)
 			}

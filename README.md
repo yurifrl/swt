@@ -84,8 +84,10 @@ kubectl --context admin@talos-default -n swt logs deployment/swt -c worker --tai
   pauses. SQLite checkpoints the text of completed sections. On restart the
   worker can download again and skip already recognized sections of the same
   input and model. No audio is saved to the volume.
-- The full text is committed before delivery. If Obsidian is offline, only
-  delivery retries. A stable path, ID check and conditional creation protect
+- The full text is committed before delivery. If the Obsidian connection
+  fails, delivery retries after 2, 4, then 8 seconds and every 10 seconds
+  thereafter. HTTP errors use exponential backoff and respect `Retry-After`.
+  A stable path, ID check and conditional creation protect
   existing notes. After acknowledgement SQLite clears the text and title and
   keeps the ID. Treat the volume and its backups as private.
 - `/livez` reports process health. `/readyz` checks discovery, local model
@@ -94,6 +96,13 @@ kubectl --context admin@talos-default -n swt logs deployment/swt -c worker --tai
   polling, transcription and delivery retries continue. Logs report `download_ms`, `asr_ms`
   and `seen_to_vault_ms` without recording text, login headers or signed URLs.
   After changing a secret, roll the pod through GitOps to reload its environment.
+
+If `library reconciled` continues while `transcript queued` appears, sign-in
+and discovery are working. Check the destination. In the home cluster, the
+service forwards to a proxy in the Obsidian pod. A refusal from
+`127.0.0.1:27124` in the proxy log means the plugin in the running vault
+isn’t listening. Check the Local REST API plugin there. Keep the swt volume
+intact so delivery resumes automatically.
 
 ### Moving a pending transcript between workers
 

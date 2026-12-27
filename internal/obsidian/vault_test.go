@@ -2,6 +2,7 @@ package obsidian
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -88,8 +89,8 @@ func TestCreateAndRecoverAfterMissedAck(t *testing.T) {
 		t.Fatal(err)
 	}
 	j := testJob()
-	if err = v.Publish(t.Context(), j); err == nil {
-		t.Fatal("acknowledged failed response")
+	if err = v.Publish(t.Context(), j); err == nil || errors.Is(err, core.ErrVaultOffline) {
+		t.Fatal("expected ordinary HTTP backoff after a 503 response")
 	}
 	j.Title = "changed"
 	if err = v.Publish(t.Context(), j); err != nil {
@@ -97,6 +98,27 @@ func TestCreateAndRecoverAfterMissedAck(t *testing.T) {
 	}
 	if writes != 1 || !bytes.HasPrefix(doc, []byte("---\nsoundcore_id: \"a1\"\n")) || bytes.Count(doc, []byte("\n---\n")) != 1 || !bytes.Contains(doc, []byte("duration_ms: 91000")) || !bytes.Contains(doc, []byte(j.Text)) {
 		t.Fatalf("unexpected output (%d writes): %s", writes, doc)
+	}
+}
+
+func TestProxyDisconnectKeepsNotePending(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, _, err := w.(http.Hijacker).Hijack()
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		conn.Close()
+	}))
+	defer srv.Close()
+	v, err := New(srv.URL, "PrivateNotes", "secret", time.UTC)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = v.Publish(t.Context(), testJob())
+	if !errors.Is(err, core.ErrVaultOffline) || !strings.Contains(err.Error(), "connection closed") ||
+		strings.Contains(err.Error(), "PrivateNotes") || strings.Contains(err.Error(), "secret") {
+		t.Fatalf("expected safe, retryable vault outage, got %v", err)
 	}
 }
 

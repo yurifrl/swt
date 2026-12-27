@@ -6,10 +6,36 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"strconv"
+	"syscall"
 	"time"
 )
+
+// TransportError identifies connection failures without exposing a request
+// URL, a recording path, or a response from a private service.
+type TransportError string
+
+func (e TransportError) Error() string { return string(e) }
+
+const ConnectionRefused TransportError = "connection refused"
+
+func transportError(err error) error {
+	var dns *net.DNSError
+	switch {
+	case errors.Is(err, syscall.ECONNREFUSED):
+		return ConnectionRefused
+	case errors.Is(err, io.EOF), errors.Is(err, io.ErrUnexpectedEOF), errors.Is(err, syscall.ECONNRESET):
+		return TransportError("connection closed before HTTP response")
+	case errors.As(err, &dns):
+		return TransportError("DNS lookup failed")
+	case errors.Is(err, context.DeadlineExceeded):
+		return context.DeadlineExceeded
+	default:
+		return TransportError("network request failed")
+	}
+}
 
 type StatusError struct {
 	Code  int
@@ -34,10 +60,7 @@ func Do(req *http.Request, limit int64) ([]byte, error) {
 		if req.Context().Err() != nil {
 			return nil, req.Context().Err()
 		}
-		if errors.Is(err, context.DeadlineExceeded) {
-			return nil, context.DeadlineExceeded
-		}
-		return nil, errors.New("network request failed")
+		return nil, transportError(err)
 	}
 	defer res.Body.Close()
 	if res.StatusCode < 200 || res.StatusCode >= 300 {

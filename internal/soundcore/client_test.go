@@ -14,7 +14,9 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"testing"
+	"time"
 )
 
 func testClient(t *testing.T, handler http.HandlerFunc) (*Client, *atomic.Int32) {
@@ -138,6 +140,29 @@ func TestRejectInvalidAudio(t *testing.T) {
 type roundTrip func(*http.Request) (*http.Response, error)
 
 func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestWaitOnlyForLoginSidecarStartup(t *testing.T) {
+	original := http.DefaultTransport
+	t.Cleanup(func() { http.DefaultTransport = original })
+	calls := 0
+	http.DefaultTransport = roundTrip(func(r *http.Request) (*http.Response, error) {
+		calls++
+		if calls == 1 {
+			return nil, syscall.ECONNREFUSED
+		}
+		return &http.Response{
+			StatusCode: 503,
+			Header:     http.Header{"Retry-After": {"60"}},
+			Body:       io.NopCloser(strings.NewReader("private")),
+		}, nil
+	})
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	_, err := New().session(ctx)
+	if calls != 2 || err == nil || !strings.Contains(err.Error(), "HTTP 503") || strings.Contains(err.Error(), "private") {
+		t.Fatalf("expected one startup retry and the actual login failure, got %d requests and %v", calls, err)
+	}
+}
 
 func TestSignedObjectHasNoSessionHeaders(t *testing.T) {
 	plain := []byte("OggSfixture")

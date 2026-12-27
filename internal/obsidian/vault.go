@@ -99,7 +99,12 @@ func (v *Vault) request(ctx context.Context, endpoint, method string, body []byt
 		req.Header.Set("Content-Type", "text/markdown")
 		req.Header.Set("If-None-Match", "*")
 	}
-	return httpx.Do(req, 8<<20)
+	data, err := httpx.Do(req, 8<<20)
+	var transport httpx.TransportError
+	if errors.As(err, &transport) || errors.Is(err, context.DeadlineExceeded) {
+		return nil, fmt.Errorf("%w: %w", core.ErrVaultOffline, err)
+	}
+	return data, err
 }
 
 func (v *Vault) Publish(ctx context.Context, j core.Job) error {

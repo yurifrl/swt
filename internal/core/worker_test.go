@@ -65,6 +65,12 @@ func TestBackoffHonorsRateLimit(t *testing.T) {
 	if d := backoff(errors.New("timeout"), 100); d != 5*time.Minute {
 		t.Fatal(d)
 	}
+	offline := fmt.Errorf("publish: %w", ErrVaultOffline)
+	for attempts, want := range []int{2, 4, 8, 10, 10} {
+		if got := backoff(offline, attempts); got != time.Duration(want)*time.Second {
+			t.Fatalf("offline retry %d: %v", attempts, got)
+		}
+	}
 	limited := fmt.Errorf("wrapped: %w", &httpx.StatusError{Code: 429, After: 9 * time.Minute})
 	if d := backoff(limited, 1); d != 9*time.Minute {
 		t.Fatal(d)
