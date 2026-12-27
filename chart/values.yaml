@@ -17,6 +17,16 @@ transcription:
   model: cohere      # cohere (Transcribe 2 Nano) or parakeet (TDT 0.6B v3)
   threads: 3
 
+# Keep CPU-heavy inference away from the API server when workers are available.
+affinity:
+  nodeAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        preference:
+          matchExpressions:
+            - key: node-role.kubernetes.io/control-plane
+              operator: DoesNotExist
+
 resources:
   worker:
     requests: { cpu: 50m, memory: 128Mi }
