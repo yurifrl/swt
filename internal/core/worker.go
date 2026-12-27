@@ -167,7 +167,7 @@ func (w *Worker) consume(ctx context.Context, wake <-chan struct{}) error {
 			if errors.Is(err, ErrVaultOffline) {
 				// Keep retrying promptly without flooding logs during an outage.
 				if attempt == 1 || attempt == 5 || attempt%30 == 0 {
-					slog.Warn("transcript queued, check the Obsidian REST plugin and proxy", "error", err, "retry_in", delay, "attempt", attempt)
+					slog.Warn("transcript queued, check the Obsidian endpoint", "error", err, "retry_in", delay, "attempt", attempt)
 				}
 			} else {
 				slog.Warn("job failed", "error", err, "retry_in", delay, "attempt", attempt)

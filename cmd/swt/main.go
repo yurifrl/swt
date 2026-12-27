@@ -16,7 +16,6 @@ import (
 	_ "time/tzdata"
 
 	"github.com/yurifrl/swt/internal/core"
-	"github.com/yurifrl/swt/internal/obsidian"
 	"github.com/yurifrl/swt/internal/queue"
 	"github.com/yurifrl/swt/internal/soundcore"
 	"github.com/yurifrl/swt/internal/transcribe"
@@ -54,20 +53,21 @@ func restore(ctx context.Context, path string, stdin io.Reader) error {
 func run(ctx context.Context, args []string, stdin io.Reader) error {
 	dbPath := env("SWT_DB", "/data/swt.db")
 	if len(args) > 0 {
-		if len(args) != 1 || args[0] != "restore" {
-			return errors.New("usage: swt [restore]")
+		if len(args) == 1 {
+			switch args[0] {
+			case "restore":
+				return restore(ctx, dbPath, stdin)
+			case "writer":
+				return runWriter(ctx)
+			}
 		}
-		return restore(ctx, dbPath, stdin)
+		return errors.New("usage: swt [restore|writer]")
 	}
 	interval, err := time.ParseDuration(env("SWT_POLL_INTERVAL", "2s"))
 	if err != nil || interval < time.Second {
 		return errors.New("SWT_POLL_INTERVAL must be at least 1s")
 	}
-	zone, err := time.LoadLocation(env("TZ", "America/Sao_Paulo"))
-	if err != nil {
-		return err
-	}
-	vault, err := obsidian.New(env("OBSIDIAN_API_URL", "http://obsidian.obsidian.svc:27124"), env("SWT_FOLDER", "_Meta/Raw/Transcriptions/Soundcore"), os.Getenv("OBSIDIAN_API_KEY"), zone)
+	vault, err := destination()
 	if err != nil {
 		return err
 	}

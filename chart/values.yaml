@@ -11,6 +11,9 @@ claimName: swt
 obsidian:
   url: http://obsidian.obsidian.svc:27124
   folder: _Meta/Raw/Transcriptions/Soundcore
+  # Set a writer URL to use the folder-only sidecar instead of the plugin.
+  writerURL: ""
+  writerSecret: swt-writer
 
 transcription:
   backend: local     # local or openrouter. Local never falls back to the cloud.

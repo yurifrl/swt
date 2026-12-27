@@ -17,10 +17,19 @@ page at startup and every five minutes. Failed requests back off and respect
 The default destination is `_Meta/Raw/Transcriptions/Soundcore/`. Filenames
 use São Paulo time and a stable ID suffix, for example
 `Soundcore 2026-12-26 09_15_00 - 0123456789abcdef.md`. Each note contains the
-title, recording time, duration, source link, model and transcript. The worker
-uses the [Obsidian Local REST API](https://github.com/coddingtonbear/obsidian-local-rest-api)
-on `http://obsidian.obsidian.svc:27124`. Delivery ends when the running vault
-acknowledges the write. Sync to other devices has its own schedule.
+title, recording time, duration, source link, model and transcript.
+
+The home worker sends the completed transcript to
+`http://obsidian.obsidian.svc:27126/recordings`. The [folder writer](internal/obsidian/writer.go)
+runs next to Obsidian with just the Soundcore subfolder mounted. It creates a
+complete Markdown file in one step, even when desktop plugins are offline.
+The caller cannot choose a path, read files, overwrite edits or delete notes.
+The worker waits for acknowledgement before clearing the queued text. Sync
+to other devices has its own schedule.
+
+For other installations, leaving `obsidian.writerURL` empty selects the
+[Obsidian Local REST API](https://github.com/coddingtonbear/obsidian-local-rest-api)
+on port 27124. That route uses `obsidian.folder` and `OBSIDIAN_API_KEY`.
 
 ## Choose the transcriber
 
@@ -54,17 +63,23 @@ Later starts reuse them. Review each model's license for your intended use.
    GHCR for Linux amd64 and arm64. After all builds succeed it updates
    `chart/values.yaml` to one commit-specific tag. The nodes need pull access.
 3. The home Application combines this chart with the home `support` chart.
-   It creates a `swt` namespace, one `ReadWriteOnce` 4 GiB claim and one
-   ExternalSecret. The latter reads `SWT_SOUNDCORE_EMAIL`,
-   `SWT_SOUNDCORE_PASSWORD` and `OPENROUTER_API_KEY` from `Kubernetes/swt`,
-   plus just `OBSIDIAN_API_KEY` from `Kubernetes/board-games`. Argo CD
-   reconciles both repositories. No public route or Service is needed.
+   It creates a `swt` namespace, one `ReadWriteOnce` 4 GiB claim and an
+   ExternalSecret for `SWT_SOUNDCORE_EMAIL`, `SWT_SOUNDCORE_PASSWORD` and
+   `OPENROUTER_API_KEY` from `Kubernetes/swt`.
+   The worker and [Obsidian Application](https://github.com/yurifrl/home-systems/blob/main/k8s/applications/obsidian.yaml)
+   each use a separate `swt-writer` ExternalSecret. Matching templates derive
+   a writer-specific token from the existing high-entropy `OBSIDIAN_API_KEY`
+   in `Kubernetes/board-games`. Only `SWT_WRITER_TOKEN` is emitted. The writer
+   has no Soundcore, OpenRouter or vault-wide API credential. Its port is
+   internal. Its image is pinned separately so worker releases leave the
+   shared desktop running.
 4. Check live state with the home context. Keep the volume when redeploying.
    Losing it resets the first-run window and removes pending work.
 
 ```sh
 kubectl --context admin@talos-default -n argocd get application swt
 kubectl --context admin@talos-default -n swt get externalsecret,pvc,pods
+kubectl --context admin@talos-default -n obsidian get externalsecret swt-writer
 kubectl --context admin@talos-default -n swt rollout status deployment/swt
 kubectl --context admin@talos-default -n swt logs deployment/swt -c worker --tail=30
 ```
@@ -91,18 +106,19 @@ kubectl --context admin@talos-default -n swt logs deployment/swt -c worker --tai
   existing notes. After acknowledgement SQLite clears the text and title and
   keeps the ID. Treat the volume and its backups as private.
 - `/livez` reports process health. `/readyz` checks discovery, local model
-  readiness, persistent job failures and authentication at the Obsidian
-  plugin's status endpoint. An unavailable vault makes the pod unready while
+  readiness, persistent job failures and authentication at the selected
+  vault endpoint. An unavailable vault makes the pod unready while
   polling, transcription and delivery retries continue. Logs report `download_ms`, `asr_ms`
   and `seen_to_vault_ms` without recording text, login headers or signed URLs.
   After changing a secret, roll the pod through GitOps to reload its environment.
 
 If `library reconciled` continues while `transcript queued` appears, sign-in
-and discovery are working. Check the destination. In the home cluster, the
-service forwards to a proxy in the Obsidian pod. A refusal from
-`127.0.0.1:27124` in the proxy log means the plugin in the running vault
-isn’t listening. Check the Local REST API plugin there. Keep the swt volume
-intact so delivery resumes automatically.
+and discovery are working. Check the `swt-writer` container and both
+ExternalSecrets. The writer's unauthenticated `GET /livez` returns 204.
+Its authenticated `GET /` checks the bearer token. A 409 at delivery means
+the path is occupied by a different file. Keep the swt volume intact so the
+worker can retry. For the plugin route only, check the proxy's connection
+to the Local REST API plugin on `127.0.0.1:27124`.
 
 ### Moving a pending transcript between workers
 

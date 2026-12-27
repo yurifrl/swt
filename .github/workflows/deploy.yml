@@ -57,10 +57,11 @@ jobs:
         run: |
           python -m pip install -r local/requirements.txt
           python -m unittest discover -s local
-      - name: Check both chart configurations
+      - name: Check transcribers and both vault destinations
         run: |
           helm lint --strict chart
           helm lint --strict chart --set transcription.backend=openrouter,transcription.model=parakeet
+          helm lint --strict chart --set obsidian.writerURL=http://obsidian.obsidian.svc:27126
       - name: Cross-compile the worker
         run: |
           GOOS=linux GOARCH=arm64 go build ./cmd/swt

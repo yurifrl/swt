@@ -49,6 +49,7 @@ func TestInvalidConfigStopsBeforeSignIn(t *testing.T) {
 	cancel()
 	t.Setenv("SWT_HEALTH_ADDR", "127.0.0.1:0")
 	t.Setenv("SWT_DB", ":memory:")
+	t.Setenv("SWT_WRITER_URL", "")
 	t.Setenv("SWT_POLL_INTERVAL", "2s")
 	t.Setenv("TZ", "America/Sao_Paulo")
 	t.Setenv("SWT_BACKEND", "local")
@@ -63,6 +64,7 @@ func TestInvalidConfigStopsBeforeSignIn(t *testing.T) {
 		{"SWT_BACKEND", "other", "SWT_BACKEND"},
 		{"SWT_BACKEND", "openrouter", "OPENROUTER_API_KEY"},
 		{"OBSIDIAN_API_KEY", "", "OBSIDIAN_API_KEY"},
+		{"SWT_WRITER_URL", "file:///private", "invalid Obsidian API URL"},
 		{"SWT_FOLDER", "../private", "invalid vault folder"},
 		{"OBSIDIAN_API_URL", "file:///private", "invalid Obsidian API URL"},
 	} {

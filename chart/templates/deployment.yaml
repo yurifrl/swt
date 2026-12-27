@@ -55,11 +55,18 @@ spec:
             - { name: SWT_POLL_INTERVAL, value: {{ .Values.pollInterval | quote }} }
             - { name: SWT_BACKEND, value: {{ $asr.backend | quote }} }
             - { name: SWT_MODEL, value: {{ $asr.model | quote }} }
+            {{- if .Values.obsidian.writerURL }}
+            - { name: SWT_WRITER_URL, value: {{ .Values.obsidian.writerURL | quote }} }
+            - name: SWT_WRITER_TOKEN
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.obsidian.writerSecret }}, key: SWT_WRITER_TOKEN }
+            {{- else }}
             - { name: OBSIDIAN_API_URL, value: {{ .Values.obsidian.url | quote }} }
             - { name: SWT_FOLDER, value: {{ .Values.obsidian.folder | quote }} }
             - name: OBSIDIAN_API_KEY
               valueFrom:
                 secretKeyRef: { name: {{ .Values.secretName }}, key: OBSIDIAN_API_KEY }
+            {{- end }}
             {{- if eq $asr.backend "openrouter" }}
             - name: OPENROUTER_API_KEY
               valueFrom:
