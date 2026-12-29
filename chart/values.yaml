@@ -11,6 +11,11 @@ claimName: swt
 obsidian:
   url: http://obsidian.obsidian.svc:27124
   folder: _Meta/Raw/Transcriptions/Soundcore
+  # Set owner/name to commit notes to the vault's GitHub repository instead. No
+  # Obsidian needs to be running, and url and writerURL are ignored.
+  githubRepo: ""
+  # Secret with a GITHUB_TOKEN key that can write to that repository.
+  githubSecret: swt-vault
   # Set a writer URL to use the folder-only sidecar instead of the plugin.
   writerURL: ""
   writerSecret: swt-writer

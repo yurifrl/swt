@@ -55,7 +55,13 @@ spec:
             - { name: SWT_POLL_INTERVAL, value: {{ .Values.pollInterval | quote }} }
             - { name: SWT_BACKEND, value: {{ $asr.backend | quote }} }
             - { name: SWT_MODEL, value: {{ $asr.model | quote }} }
-            {{- if .Values.obsidian.writerURL }}
+            {{- if .Values.obsidian.githubRepo }}
+            - { name: SWT_GITHUB_REPO, value: {{ .Values.obsidian.githubRepo | quote }} }
+            - { name: SWT_FOLDER, value: {{ .Values.obsidian.folder | quote }} }
+            - name: SWT_GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.obsidian.githubSecret }}, key: GITHUB_TOKEN }
+            {{- else if .Values.obsidian.writerURL }}
             - { name: SWT_WRITER_URL, value: {{ .Values.obsidian.writerURL | quote }} }
             - name: SWT_WRITER_TOKEN
               valueFrom:

@@ -62,6 +62,7 @@ jobs:
           helm lint --strict chart
           helm lint --strict chart --set transcription.backend=openrouter,transcription.model=parakeet
           helm lint --strict chart --set obsidian.writerURL=http://obsidian.obsidian.svc:27126
+          helm lint --strict chart --set obsidian.githubRepo=owner/Vault
       - name: Cross-compile the worker
         run: |
           GOOS=linux GOARCH=arm64 go build ./cmd/swt

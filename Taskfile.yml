@@ -19,6 +19,7 @@ tasks:
       - helm lint --strict chart
       - helm lint --strict chart --set transcription.backend=openrouter,transcription.model=parakeet
       - helm lint --strict chart --set obsidian.writerURL=http://obsidian.obsidian.svc:27126
+      - helm lint --strict chart --set obsidian.githubRepo=owner/Vault
 
   envs:op:
     desc: Process .env.op with 1Password CLI and output to .env

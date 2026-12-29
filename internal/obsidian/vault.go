@@ -1,4 +1,4 @@
-// Package obsidian creates one Markdown file per recording.
+// Package obsidian creates one Markdown file per recording in an Obsidian vault.
 package obsidian
 
 import (
@@ -55,13 +55,31 @@ func New(endpoint, folder, key string, zone *time.Location) (*Vault, error) {
 	if key == "" {
 		return nil, errors.New("missing OBSIDIAN_API_KEY")
 	}
-	folder = strings.Trim(folder, "/")
-	if folder == "" || folder == "." || folder == ".." || strings.HasPrefix(folder, "../") || path.Clean(folder) != folder || strings.ContainsAny(folder, "\\%\r\n") {
-		return nil, errors.New("invalid vault folder")
+	folder, err = cleanFolder(folder)
+	if err != nil {
+		return nil, err
 	}
 	root := u.String()
 	u.Path = path.Join(u.Path, "vault", folder)
 	return &Vault{root: root, base: *u, key: key, zone: zone}, nil
+}
+
+func cleanFolder(folder string) (string, error) {
+	folder = strings.Trim(folder, "/")
+	if folder == "" || folder == "." || folder == ".." || strings.HasPrefix(folder, "../") || path.Clean(folder) != folder || strings.ContainsAny(folder, "\\%\r\n") {
+		return "", errors.New("invalid vault folder")
+	}
+	return folder, nil
+}
+
+// do sends a vault request, marking connection failures so the worker retries soon.
+func do(req *http.Request) ([]byte, error) {
+	data, err := httpx.Do(req, 8<<20)
+	var transport httpx.TransportError
+	if errors.As(err, &transport) || errors.Is(err, context.DeadlineExceeded) {
+		return nil, fmt.Errorf("%w: %w", core.ErrVaultOffline, err)
+	}
+	return data, err
 }
 
 // Ready checks the destination without opening any notes. The plugin
@@ -121,12 +139,7 @@ func (v *Vault) request(ctx context.Context, endpoint, method string, body []byt
 		req.Header.Set("Content-Type", "text/markdown")
 		req.Header.Set("If-None-Match", "*")
 	}
-	data, err := httpx.Do(req, 8<<20)
-	var transport httpx.TransportError
-	if errors.As(err, &transport) || errors.Is(err, context.DeadlineExceeded) {
-		return nil, fmt.Errorf("%w: %w", core.ErrVaultOffline, err)
-	}
-	return data, err
+	return do(req)
 }
 
 func (v *Vault) Publish(ctx context.Context, j core.Job) error {

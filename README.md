@@ -27,6 +27,10 @@ The caller cannot choose a path, read files, overwrite edits or delete notes.
 The worker waits for acknowledgement before clearing the queued text. Sync
 to other devices has its own schedule.
 
+Setting `obsidian.githubRepo` (`owner/name`) needs no Obsidian at all: each note
+is a commit to the vault's repository, made with the `GITHUB_TOKEN` in the
+`obsidian.githubSecret` Secret. An existing note is never replaced.
+
 For other installations, leaving `obsidian.writerURL` empty selects the
 [Obsidian Local REST API](https://github.com/coddingtonbear/obsidian-local-rest-api)
 on port 27124. That route uses `obsidian.folder` and `OBSIDIAN_API_KEY`.

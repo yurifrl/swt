@@ -13,7 +13,7 @@ import (
 
 // ErrVaultOffline is reserved for a transport failure on the internal vault.
 // HTTP responses (including rate limits) use the normal retry policy.
-var ErrVaultOffline = errors.New("vault REST API unavailable")
+var ErrVaultOffline = errors.New("vault unavailable")
 
 type Worker struct {
 	Source       Source

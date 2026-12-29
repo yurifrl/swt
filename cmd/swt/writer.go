@@ -8,10 +8,25 @@ import (
 	"os"
 	"time"
 
+	"github.com/yurifrl/swt/internal/core"
 	"github.com/yurifrl/swt/internal/obsidian"
 )
 
-func destination() (*obsidian.Vault, error) {
+type vault interface {
+	core.Vault
+	Ready(context.Context) bool
+}
+
+// destination is GitHub when a repository is named, else the folder writer,
+// else the Obsidian plugin.
+func destination() (vault, error) {
+	if repo := os.Getenv("SWT_GITHUB_REPO"); repo != "" {
+		zone, err := time.LoadLocation(env("TZ", "America/Sao_Paulo"))
+		if err != nil {
+			return nil, err
+		}
+		return obsidian.NewGitHub(env("SWT_GITHUB_API", "https://api.github.com"), repo, env("SWT_FOLDER", defaultFolder), os.Getenv("SWT_GITHUB_TOKEN"), zone)
+	}
 	if endpoint := os.Getenv("SWT_WRITER_URL"); endpoint != "" {
 		return obsidian.NewWriterClient(endpoint, os.Getenv("SWT_WRITER_TOKEN"))
 	}
@@ -19,8 +34,10 @@ func destination() (*obsidian.Vault, error) {
 	if err != nil {
 		return nil, err
 	}
-	return obsidian.New(env("OBSIDIAN_API_URL", "http://obsidian.obsidian.svc:27124"), env("SWT_FOLDER", "_Meta/Raw/Transcriptions/Soundcore"), os.Getenv("OBSIDIAN_API_KEY"), zone)
+	return obsidian.New(env("OBSIDIAN_API_URL", "http://obsidian.obsidian.svc:27124"), env("SWT_FOLDER", defaultFolder), os.Getenv("OBSIDIAN_API_KEY"), zone)
 }
+
+const defaultFolder = "_Meta/Raw/Transcriptions/Soundcore"
 
 // The writer runs next to Obsidian. Only the Soundcore directory is mounted.
 func runWriter(ctx context.Context) error {
